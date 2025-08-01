@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الكمبيوتر للأطفال</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #0d95f7 0%, #052532 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(13, 149, 247, 0.1);
+        }
+        
+        .option-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(13, 149, 247, 0.2);
+        }
+        
+        .option-selected {
+            background: linear-gradient(135deg, #0d95f7, #4facfe);
+            color: white;
+        }
+        
+        .correct-answer {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+        }
+        
+        .wrong-answer {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+            color: white;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="gradient-bg text-white py-6">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-3xl font-bold mb-2">🖥️ اختبار الكمبيوتر للأطفال</h1>
+            <p class="text-lg opacity-90">تعلم واستمتع مع أسئلة الكمبيوتر!</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Start Screen -->
+        <div id="startScreen" class="text-center slide-in">
+            <div class="bg-white rounded-2xl p-8 card-shadow mb-6">
+                <div class="text-6xl mb-4">🎯</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">مرحباً بك في اختبار الكمبيوتر!</h2>
+                <p class="text-gray-600 mb-6 text-lg">
+                    سنتعلم معاً عن أجزاء الكمبيوتر وكيفية استخدامه<br>
+                    <span class="text-red-500 font-semibold">⚠️ تذكر: يمكنك أداء الاختبار مرة واحدة فقط!</span>
+                </p>
+                
+                <div class="bg-blue-50 rounded-xl p-6 mb-6 text-right">
+                    <h3 class="font-bold text-blue-800 mb-3">📚 أنواع الأسئلة في الاختبار:</h3>
+                    <ul class="text-blue-700 space-y-2">
+                        <li>✅ اختيار من متعدد - اختر الإجابة الصحيحة</li>
+                        <li>✅ صح أو خطأ - حدد إذا كانت العبارة صحيحة أم خاطئة</li>
+                        <li>✅ أسئلة عملية - اختر الخطوات الصحيحة</li>
+                    </ul>
+                </div>
+                
+                <button onclick="checkDeviceAndStart()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-4 rounded-xl text-xl font-bold hover:from-blue-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105">
+                    🚀 ابدأ الاختبار
+                </button>
+            </div>
+        </div>
+
+        <!-- Already Taken Screen -->
+        <div id="alreadyTakenScreen" class="text-center slide-in hidden">
+            <div class="bg-white rounded-2xl p-8 card-shadow">
+                <div class="text-6xl mb-4">🚫</div>
+                <h2 class="text-2xl font-bold text-red-600 mb-4">عذراً!</h2>
+                <p class="text-gray-600 text-lg mb-6">
+                    لقد قمت بأداء هذا الاختبار من قبل من هذا الجهاز.<br>
+                    كل طالب يمكنه المحاولة مرة واحدة فقط.
+                </p>
+                <div class="text-4xl">😔</div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="hidden">
+            <!-- Progress Bar -->
+            <div class="bg-white rounded-xl p-4 card-shadow mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-semibold text-gray-600">السؤال <span id="currentQ">1</span> من <span id="totalQ">17</span></span>
+                    <span class="text-sm font-semibold text-blue-600" id="progressPercent">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="progressBar" class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard" class="bg-white rounded-2xl p-8 card-shadow slide-in">
+                <!-- Question Type Indicator -->
+                <div id="questionType" class="inline-block bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-semibold mb-4"></div>
+                
+                <!-- Question Text -->
+                <h3 id="questionText" class="text-xl font-bold text-gray-800 mb-6"></h3>
+                
+                <!-- Instructions -->
+                <div id="instructions" class="bg-yellow-50 border-r-4 border-yellow-400 p-4 mb-6 rounded-lg"></div>
+                
+                <!-- Options Container -->
+                <div id="optionsContainer" class="space-y-3 mb-6"></div>
+                
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between items-center">
+                    <button id="prevBtn" onclick="previousQuestion()" class="bg-gray-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-600 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ← السابق
+                    </button>
+                    
+                    <button id="nextBtn" onclick="nextQuestion()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-600 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        التالي →
+                    </button>
+                    
+                    <button id="finishBtn" onclick="finishQuiz()" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transition-all duration-300 hidden">
+                        🏁 إنهاء الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden slide-in">
+            <div class="bg-white rounded-2xl p-8 card-shadow text-center">
+                <div id="resultIcon" class="text-6xl mb-4"></div>
+                <h2 id="resultTitle" class="text-3xl font-bold mb-4"></h2>
+                <div id="scoreDisplay" class="text-2xl font-bold mb-6"></div>
+                <div id="resultMessage" class="text-gray-600 mb-8 text-lg"></div>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="showDetailedReview()" class="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-8 py-4 rounded-xl text-xl font-bold hover:from-purple-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105">
+                        📚 مراجعة تفصيلية
+                    </button>
+                    <button onclick="showQuickReview()" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-xl text-xl font-bold hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105">
+                        ⚡ مراجعة سريعة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Review Screen -->
+        <div id="quickReviewScreen" class="hidden">
+            <div class="bg-white rounded-2xl p-8 card-shadow mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">⚡ مراجعة سريعة</h2>
+                    <button onclick="backToResults()" class="text-blue-600 hover:text-blue-800 font-semibold">← العودة للنتائج</button>
+                </div>
+                
+                <div id="quickReviewContent" class="grid gap-4"></div>
+                
+                <div class="text-center mt-8 space-x-4">
+                    <button onclick="showDetailedReview()" class="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:from-purple-600 hover:to-purple-700 transition-all duration-300">
+                        📚 مراجعة تفصيلية
+                    </button>
+                    <button onclick="location.reload()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:from-blue-600 hover:to-blue-700 transition-all duration-300">
+                        🔄 اختبار جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Review Screen -->
+        <div id="detailedReviewScreen" class="hidden">
+            <div class="bg-white rounded-2xl p-8 card-shadow mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">📚 مراجعة تفصيلية مع التعلم</h2>
+                    <button onclick="backToResults()" class="text-blue-600 hover:text-blue-800 font-semibold">← العودة للنتائج</button>
+                </div>
+                
+                <div id="detailedReviewContent"></div>
+                
+                <div class="text-center mt-8 space-x-4">
+                    <button onclick="showQuickReview()" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-3 rounded-xl font-bold hover:from-green-600 hover:to-green-700 transition-all duration-300">
+                        ⚡ مراجعة سريعة
+                    </button>
+                    <button onclick="location.reload()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:from-blue-600 hover:to-blue-700 transition-all duration-300">
+                        🔄 اختبار جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data
+        const quizData = [
+            // Multiple Choice Questions
+            {
+                type: 'multiple',
+                question: 'أي جزء من الكمبيوتر هو "عقله"؟',
+                options: ['الشاشة', 'وحدة المعالجة (CPU)', 'السماعة'],
+                correct: 1,
+                explanation: 'وحدة المعالجة (CPU) هي عقل الكمبيوتر لأنها تقوم بمعالجة جميع العمليات والحسابات.',
+                tips: 'تذكر: CPU تعني Central Processing Unit وهي المسؤولة عن التفكير في الكمبيوتر!'
+            },
+            {
+                type: 'multiple',
+                question: 'فين الحاجة اللي بنخزن فيها الصور والملفات؟',
+                options: ['RAM', 'Hard Disk', 'الكيبورد'],
+                correct: 1,
+                explanation: 'القرص الصلب (Hard Disk) هو المكان الذي نحفظ فيه جميع ملفاتنا وصورنا بشكل دائم.',
+                tips: 'فكر في القرص الصلب كخزانة كبيرة تحفظ فيها كل أغراضك!'
+            },
+            {
+                type: 'multiple',
+                question: 'الكيبورد بنعمل بيه إيه؟',
+                options: ['نخرج صوت', 'نكتب بيانات', 'نخزن صور'],
+                correct: 1,
+                explanation: 'الكيبورد هو جهاز إدخال نستخدمه للكتابة وإدخال البيانات للكمبيوتر.',
+                tips: 'الكيبورد مثل القلم - نستخدمه للكتابة!'
+            },
+            {
+                type: 'multiple',
+                question: 'أي جهاز من دول بيطلع صوت؟',
+                options: ['الكاميرا', 'السماعات', 'الماوس'],
+                correct: 1,
+                explanation: 'السماعات هي أجهزة إخراج مخصصة لإخراج الصوت من الكمبيوتر.',
+                tips: 'السماعات مثل أذنيك - تسمع منها الأصوات!'
+            },
+            {
+                type: 'multiple',
+                question: 'الكمبيوتر بيفهم أي لغة؟',
+                options: ['لغة الأرقام 0 و 1', 'العربي', 'الإنجليزي'],
+                correct: 0,
+                explanation: 'الكمبيوتر يفهم فقط اللغة الثنائية المكونة من 0 و 1، وهذا ما يسمى بالنظام الثنائي.',
+                tips: 'الكمبيوتر بسيط - يفهم فقط نعم (1) أو لا (0)!'
+            },
+            {
+                type: 'multiple',
+                question: 'مين اللي بيوصل الكهرباء للكمبيوتر؟',
+                options: ['Power Supply', 'الماوس', 'الشاشة'],
+                correct: 0,
+                explanation: 'مزود الطاقة (Power Supply) هو المسؤول عن توصيل وتنظيم الكهرباء لجميع أجزاء الكمبيوتر.',
+                tips: 'مزود الطاقة مثل القلب - يضخ الكهرباء لكل أجزاء الكمبيوتر!'
+            },
+            {
+                type: 'multiple',
+                question: 'لما نحب نكتب حاجة، بنفتح برنامج:',
+                options: ['Excel', 'Word', 'Scratch'],
+                correct: 1,
+                explanation: 'برنامج Word مخصص للكتابة وإنشاء المستندات النصية.',
+                tips: 'Word للكلمات، Excel للأرقام، تذكر هذا!'
+            },
+            {
+                type: 'multiple',
+                question: 'لو عايز أعمل فولدر جديد، أعمل إيه؟',
+                options: ['أضغط مرتين', 'كليك يمين – جديد – مجلد', 'أكتب كلمة فولدر'],
+                correct: 1,
+                explanation: 'لإنشاء مجلد جديد، نضغط بالزر الأيمن للماوس ثم نختار "جديد" ثم "مجلد".',
+                tips: 'الزر الأيمن للماوس يفتح قائمة الخيارات المفيدة!'
+            },
+            {
+                type: 'multiple',
+                question: 'لون زرار الإغلاق في الكمبيوتر بيكون:',
+                options: ['أخضر', 'أحمر', 'أزرق'],
+                correct: 1,
+                explanation: 'زر الإغلاق عادة ما يكون أحمر اللون للتنبيه أنه سيغلق البرنامج أو النافذة.',
+                tips: 'الأحمر يعني توقف أو إغلاق، مثل إشارة المرور!'
+            },
+            {
+                type: 'multiple',
+                question: 'أي حاجة من دول بتعرض صور وفيديوهات؟',
+                options: ['الكيبورد', 'الشاشة', 'السماعات'],
+                correct: 1,
+                explanation: 'الشاشة هي جهاز الإخراج المسؤول عن عرض الصور والفيديوهات والنصوص.',
+                tips: 'الشاشة مثل عينيك - ترى منها كل شيء!'
+            },
+            
+            // True/False Questions
+            {
+                type: 'truefalse',
+                question: 'الكاميرا بتدخل معلومات للكمبيوتر.',
+                correct: true,
+                explanation: 'صحيح! الكاميرا هي جهاز إدخال تلتقط الصور والفيديوهات وترسلها للكمبيوتر.',
+                tips: 'أجهزة الإدخال تدخل معلومات للكمبيوتر، مثل الكاميرا والميكروفون.'
+            },
+            {
+                type: 'truefalse',
+                question: 'الشاشة بتكتب بيها.',
+                correct: false,
+                explanation: 'خطأ! الشاشة جهاز إخراج تعرض المعلومات، أما الكتابة فتتم بالكيبورد.',
+                tips: 'الشاشة تُظهر فقط، والكيبورد يُدخل الكتابة.'
+            },
+            {
+                type: 'truefalse',
+                question: 'السماعة بتطلع صوت.',
+                correct: true,
+                explanation: 'صحيح! السماعة هي جهاز إخراج مخصص لإخراج الأصوات من الكمبيوتر.',
+                tips: 'السماعات للصوت، والشاشة للصورة - كل واحد له وظيفته!'
+            },
+            {
+                type: 'truefalse',
+                question: 'الكيبورد جهاز إخراج.',
+                correct: false,
+                explanation: 'خطأ! الكيبورد جهاز إدخال نستخدمه لإدخال النصوص والأوامر للكمبيوتر.',
+                tips: 'الكيبورد يُدخل معلومات، لا يُخرجها. هو جهاز إدخال!'
+            },
+            {
+                type: 'truefalse',
+                question: 'الكمبيوتر ميشتغلش من غير كهرباء.',
+                correct: true,
+                explanation: 'صحيح! الكمبيوتر يحتاج للكهرباء ليعمل، سواء من الكهرباء العادية أو البطارية.',
+                tips: 'كل الأجهزة الإلكترونية تحتاج كهرباء للعمل!'
+            },
+            
+            // Practical Questions
+            {
+                type: 'practical',
+                question: 'ما هي الخطوات الصحيحة لتشغيل الكمبيوتر؟',
+                options: [
+                    'أضغط على زر التشغيل مباشرة',
+                    'أتأكد من وصل الكهرباء ثم أضغط زر التشغيل',
+                    'أفتح الشاشة أولاً ثم الكمبيوتر'
+                ],
+                correct: 1,
+                explanation: 'يجب التأكد من وصل الكهرباء أولاً، ثم الضغط على زر التشغيل لبدء تشغيل الكمبيوتر.',
+                tips: 'دائماً تأكد من الكهرباء قبل تشغيل أي جهاز إلكتروني!'
+            },
+            {
+                type: 'practical',
+                question: 'كيف نحفظ ملف في برنامج Word؟',
+                options: [
+                    'نضغط Ctrl + S أو نختار حفظ من القائمة',
+                    'نغلق البرنامج مباشرة',
+                    'نكتب كلمة "حفظ" في المستند'
+                ],
+                correct: 0,
+                explanation: 'لحفظ الملف نستخدم Ctrl + S أو نذهب لقائمة ملف ونختار "حفظ".',
+                tips: 'Ctrl + S هو الاختصار السحري لحفظ أي ملف!'
+            }
+        ];
+
+        // Quiz State
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let quizStarted = false;
+        let quizFinished = false;
+
+        // Device fingerprint for one-time restriction
+        function generateDeviceFingerprint() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.fillText('Device fingerprint', 2, 2);
+            
+            const fingerprint = canvas.toDataURL() + 
+                               navigator.userAgent + 
+                               navigator.language + 
+                               screen.width + 'x' + screen.height +
+                               new Date().getTimezoneOffset();
+            
+            return btoa(fingerprint).substring(0, 32);
+        }
+
+        function checkDeviceAndStart() {
+            const deviceId = generateDeviceFingerprint();
+            const storageKey = 'quiz_completed_' + deviceId;
+            
+            if (localStorage.getItem(storageKey)) {
+                document.getElementById('startScreen').classList.add('hidden');
+                document.getElementById('alreadyTakenScreen').classList.remove('hidden');
+                return;
+            }
+            
+            // Mark device as having taken the quiz
+            localStorage.setItem(storageKey, 'true');
+            startQuiz();
+        }
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            quizStarted = true;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            const questionCard = document.getElementById('questionCard');
+            
+            // Update progress
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('totalQ').textContent = quizData.length;
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+            
+            // Set question type indicator
+            const typeIndicator = document.getElementById('questionType');
+            const instructions = document.getElementById('instructions');
+            
+            switch(question.type) {
+                case 'multiple':
+                    typeIndicator.textContent = '🎯 اختيار من متعدد';
+                    instructions.innerHTML = '<strong>💡 كيف تحل:</strong> اقرأ السؤال بعناية، فكر في كل خيار، واختر الإجابة الأكثر منطقية. استبعد الخيارات التي تبدو غير صحيحة أولاً.';
+                    break;
+                case 'truefalse':
+                    typeIndicator.textContent = '✅❌ صح أو خطأ';
+                    instructions.innerHTML = '<strong>💡 كيف تحل:</strong> اقرأ العبارة بعناية وفكر: هل هذه المعلومة صحيحة أم خاطئة؟ تذكر ما تعلمته عن أجزاء الكمبيوتر.';
+                    break;
+                case 'practical':
+                    typeIndicator.textContent = '🛠️ سؤال عملي';
+                    instructions.innerHTML = '<strong>💡 كيف تحل:</strong> فكر في الخطوات العملية التي تقوم بها عند استخدام الكمبيوتر. ما هي الطريقة الصحيحة والآمنة؟';
+                    break;
+            }
+            
+            // Set question text
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Create options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            if (question.type === 'truefalse') {
+                // True/False options
+                const trueOption = createOption('صحيح ✅', 0, question.type);
+                const falseOption = createOption('خطأ ❌', 1, question.type);
+                optionsContainer.appendChild(trueOption);
+                optionsContainer.appendChild(falseOption);
+            } else {
+                // Multiple choice options
+                question.options.forEach((option, index) => {
+                    const optionElement = createOption(option, index, question.type);
+                    optionsContainer.appendChild(optionElement);
+                });
+            }
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('finishBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('finishBtn').classList.add('hidden');
+            }
+            
+            // Check if answer exists
+            if (userAnswers[currentQuestion] !== undefined) {
+                selectOption(userAnswers[currentQuestion]);
+            }
+            
+            // Add slide animation
+            questionCard.classList.remove('slide-in');
+            setTimeout(() => questionCard.classList.add('slide-in'), 10);
+        }
+
+        function createOption(text, value, questionType) {
+            const option = document.createElement('div');
+            option.className = 'option-card bg-gray-50 border-2 border-gray-200 rounded-xl p-4 text-center font-semibold text-gray-700';
+            option.textContent = text;
+            option.onclick = () => selectOption(value);
+            option.dataset.value = value;
+            
+            return option;
+        }
+
+        function selectOption(value) {
+            // Remove previous selections
+            document.querySelectorAll('.option-card').forEach(option => {
+                option.classList.remove('option-selected');
+                option.classList.add('bg-gray-50', 'border-gray-200', 'text-gray-700');
+                option.classList.remove('bg-blue-500', 'border-blue-500', 'text-white');
+            });
+            
+            // Select current option
+            const selectedOption = document.querySelector(`[data-value="${value}"]`);
+            selectedOption.classList.add('option-selected');
+            selectedOption.classList.remove('bg-gray-50', 'border-gray-200', 'text-gray-700');
+            selectedOption.classList.add('bg-blue-500', 'border-blue-500', 'text-white');
+            
+            // Store answer
+            userAnswers[currentQuestion] = value;
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('finishBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === undefined) return;
+            
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function previousQuestion() {
+            currentQuestion--;
+            showQuestion();
+        }
+
+        function finishQuiz() {
+            if (userAnswers[currentQuestion] === undefined) return;
+            
+            quizFinished = true;
+            calculateResults();
+        }
+
+        function calculateResults() {
+            let correctAnswers = 0;
+            
+            quizData.forEach((question, index) => {
+                let isCorrect = false;
+                
+                if (question.type === 'truefalse') {
+                    isCorrect = (userAnswers[index] === 0 && question.correct === true) || 
+                               (userAnswers[index] === 1 && question.correct === false);
+                } else {
+                    isCorrect = userAnswers[index] === question.correct;
+                }
+                
+                if (isCorrect) correctAnswers++;
+            });
+            
+            const percentage = Math.round((correctAnswers / quizData.length) * 100);
+            
+            // Show results
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            scoreDisplay.textContent = `${correctAnswers} من ${quizData.length} (${percentage}%)`;
+            
+            if (percentage >= 80) {
+                resultIcon.textContent = '🏆';
+                resultTitle.textContent = 'ممتاز!';
+                resultTitle.className = 'text-3xl font-bold mb-4 text-green-600';
+                resultMessage.textContent = 'أحسنت! لديك معرفة ممتازة بالكمبيوتر. استمر في التعلم!';
+            } else if (percentage >= 60) {
+                resultIcon.textContent = '👍';
+                resultTitle.textContent = 'جيد جداً!';
+                resultTitle.className = 'text-3xl font-bold mb-4 text-blue-600';
+                resultMessage.textContent = 'عمل رائع! تحتاج لمراجعة بعض المفاهيم البسيطة.';
+            } else {
+                resultIcon.textContent = '📚';
+                resultTitle.textContent = 'تحتاج للمزيد من التعلم';
+                resultTitle.className = 'text-3xl font-bold mb-4 text-orange-600';
+                resultMessage.textContent = 'لا تقلق! راجع الإجابات وستتحسن في المرة القادمة.';
+            }
+        }
+
+        function showQuickReview() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('quickReviewScreen').classList.remove('hidden');
+            
+            const quickReviewContent = document.getElementById('quickReviewContent');
+            quickReviewContent.innerHTML = '';
+            
+            // Summary statistics
+            let correctCount = 0;
+            let wrongCount = 0;
+            
+            quizData.forEach((question, index) => {
+                let isCorrect = false;
+                let userAnswerText = '';
+                let correctAnswerText = '';
+                
+                if (question.type === 'truefalse') {
+                    isCorrect = (userAnswers[index] === 0 && question.correct === true) || 
+                               (userAnswers[index] === 1 && question.correct === false);
+                    userAnswerText = userAnswers[index] === 0 ? 'صحيح ✅' : 'خطأ ❌';
+                    correctAnswerText = question.correct ? 'صحيح ✅' : 'خطأ ❌';
+                } else {
+                    isCorrect = userAnswers[index] === question.correct;
+                    userAnswerText = question.options[userAnswers[index]] || 'لم يتم الإجابة';
+                    correctAnswerText = question.options[question.correct];
+                }
+                
+                if (isCorrect) correctCount++;
+                else wrongCount++;
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `p-4 border-2 rounded-xl ${isCorrect ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}`;
+                
+                reviewItem.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <span class="text-xl ml-2">${isCorrect ? '✅' : '❌'}</span>
+                            <span class="font-semibold text-sm">س${index + 1}</span>
+                        </div>
+                        <div class="text-right text-sm">
+                            <div class="font-semibold ${isCorrect ? 'text-green-700' : 'text-red-700'}">
+                                ${userAnswerText}
+                            </div>
+                            ${!isCorrect ? `<div class="text-green-600 text-xs mt-1">الصحيح: ${correctAnswerText}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-600 mt-2 truncate">${question.question}</div>
+                `;
+                
+                quickReviewContent.appendChild(reviewItem);
+            });
+            
+            // Add summary at the top
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'col-span-full bg-blue-50 border-2 border-blue-200 rounded-xl p-6 mb-4';
+            summaryDiv.innerHTML = `
+                <h3 class="font-bold text-lg text-blue-800 mb-3 text-center">📊 ملخص النتائج</h3>
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div class="bg-green-100 rounded-lg p-3">
+                        <div class="text-2xl font-bold text-green-700">${correctCount}</div>
+                        <div class="text-sm text-green-600">إجابات صحيحة ✅</div>
+                    </div>
+                    <div class="bg-red-100 rounded-lg p-3">
+                        <div class="text-2xl font-bold text-red-700">${wrongCount}</div>
+                        <div class="text-sm text-red-600">إجابات خاطئة ❌</div>
+                    </div>
+                </div>
+            `;
+            
+            quickReviewContent.insertBefore(summaryDiv, quickReviewContent.firstChild);
+        }
+
+        function showDetailedReview() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('quickReviewScreen').classList.add('hidden');
+            document.getElementById('detailedReviewScreen').classList.remove('hidden');
+            
+            const detailedReviewContent = document.getElementById('detailedReviewContent');
+            detailedReviewContent.innerHTML = '';
+            
+            quizData.forEach((question, index) => {
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'mb-8 p-6 border rounded-xl';
+                
+                let isCorrect = false;
+                let userAnswerText = '';
+                let correctAnswerText = '';
+                
+                if (question.type === 'truefalse') {
+                    isCorrect = (userAnswers[index] === 0 && question.correct === true) || 
+                               (userAnswers[index] === 1 && question.correct === false);
+                    userAnswerText = userAnswers[index] === 0 ? 'صحيح ✅' : 'خطأ ❌';
+                    correctAnswerText = question.correct ? 'صحيح ✅' : 'خطأ ❌';
+                } else {
+                    isCorrect = userAnswers[index] === question.correct;
+                    userAnswerText = question.options[userAnswers[index]] || 'لم يتم الإجابة';
+                    correctAnswerText = question.options[question.correct];
+                }
+                
+                reviewItem.classList.add(isCorrect ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50');
+                
+                reviewItem.innerHTML = `
+                    <div class="flex items-center mb-3">
+                        <span class="text-2xl ml-3">${isCorrect ? '✅' : '❌'}</span>
+                        <h4 class="font-bold text-lg">السؤال ${index + 1}</h4>
+                    </div>
+                    
+                    <p class="font-semibold mb-4 text-gray-800">${question.question}</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div class="p-3 rounded-lg ${isCorrect ? 'bg-green-100' : 'bg-red-100'}">
+                            <strong>إجابتك:</strong> ${userAnswerText}
+                        </div>
+                        <div class="p-3 rounded-lg bg-green-100">
+                            <strong>الإجابة الصحيحة:</strong> ${correctAnswerText}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg mb-3">
+                        <strong class="text-blue-800">💡 الشرح:</strong>
+                        <p class="text-blue-700 mt-1">${question.explanation}</p>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <strong class="text-yellow-800">🎯 نصيحة:</strong>
+                        <p class="text-yellow-700 mt-1">${question.tips}</p>
+                    </div>
+                `;
+                
+                detailedReviewContent.appendChild(reviewItem);
+            });
+        }
+
+        function backToResults() {
+            document.getElementById('quickReviewScreen').classList.add('hidden');
+            document.getElementById('detailedReviewScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+        }
+
+        // Initialize quiz
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set total questions
+            document.getElementById('totalQ').textContent = quizData.length;
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9681ad40d5ede1c9',t:'MTc1NDAxMjk0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
